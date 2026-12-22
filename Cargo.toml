@@ -1,0 +1,41 @@
+[package]
+name          = "enophone"
+version       = "0.0.1"
+edition       = "2021"
+rust-version  = "1.94"
+description   = "Rust driver for the Enophone EEG headphones over Bluetooth Classic"
+keywords      = ["eeg", "bci", "enophone", "bluetooth"]
+categories    = ["science", "hardware-support"]
+license       = "MIT"
+readme        = "README.md"
+repository    = "https://github.com/eugenehp/enophone-rs"
+documentation = "https://docs.rs/enophone"
+authors       = ["Eugene Hauptmann <eugene@reactivelions.com>"]
+
+# wb-006 (default) — the webbluetooth version the Bluetooth layer is built
+# against (`webbluetooth` 0.0.6, `rfcomm`). One `wb-*` feature per supported
+# version; each selects its own file under `src/bluetooth/`. Exactly one is
+# needed — with none, the build stops and says so — and with more than one,
+# the newest wins. To support a new version: add `wb-007` and its renamed
+# dependency, and `src/bluetooth/wb007.rs`.
+[features]
+default = ["wb-006"]
+wb-006  = ["dep:webbluetooth"]
+# rlsl-013 — Lab Streaming Layer outlets (the `lsl://` streamer) on `rlsl`
+# 0.1.3. One `rlsl-*` feature per supported version, each selecting its own
+# file under `src/lsl/` and turning `lsl` on; with more than one, the newest
+# wins, and `lsl` alone stops the build and says so. To support a new version:
+# add `rlsl-014` and its renamed dependency, and `src/lsl/rlsl014.rs`.
+# `rlsl` is GPL-3.0: a build with one of these features is GPL-3.0 as a whole.
+lsl      = []
+rlsl-013 = ["lsl", "dep:rlsl"]
+
+[dependencies]
+# Optional: Lab Streaming Layer (the `rlsl-013` feature).
+rlsl         = { version = "0.1.3", optional = true }
+# `rfcomm`: Bluetooth Classic RFCOMM, and the paired-device list.
+webbluetooth = { version = "0.0.6", features = ["rfcomm"], optional = true }
+tokio        = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
+anyhow       = "1"
+thiserror    = "2"
+log          = "0.4"
